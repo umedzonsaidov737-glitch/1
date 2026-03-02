@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caffè Nero — Specialty Coffee & Gear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.nopromises.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #161616;
+      --text: #e0e0e0;
+      --text-muted: #a0a0a0;
+      --accent: #d4a373;
+      --accent-dark: #b58955;
+      --glass: rgba(22, 22, 22, 0.65);
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 8px 32px rgba(0,0,0,0.55);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      position: fixed;
+      top: 0; width: 100%; z-index: 1000;
+      padding: 1.2rem 5%;
+      backdrop-filter: blur(16px);
+      background: var(--glass);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.8rem;
+      align-items: center;
+    }
+
+    .nav-links a, .nav-links button {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a:hover, .nav-links a.active, .nav-links button:hover {
+      color: var(--accent);
+    }
+
+    .nav-links a::after, .nav-links button::after {
+      content: ''; position: absolute; width: 0; height: 2px; bottom: -6px; left: 0;
+      background: var(--accent); transition: width 0.35s ease;
+    }
+
+    .nav-links a:hover::after, .nav-links button:hover::after { width: 100%; }
+
+    .auth-info { font-weight: 500; color: var(--accent); }
+
+    main { padding-top: 100px; }
+
+    section {
+      padding: 6rem 5%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1, h2 { font-family: 'Playfair Display', serif; font-weight: 700; line-height: 1.1; }
+
+    .hero {
+      text-align: center;
+      padding: 12rem 5% 14rem;
+      background: linear-gradient(135deg, #1a0f0a 0%, #0f0f0f 100%);
+    }
+
+    .hero h1 {
+      font-size: clamp(4rem, 9vw, 10rem);
+      margin-bottom: 1.5rem;
+      background: linear-gradient(90deg, #d4a373, #e8c39e, #d4a373);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cta-btn {
+      background: var(--accent);
+      color: #000;
+      padding: 1rem 2.5rem;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 30px rgba(212,163,115,0.25);
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(212,163,115,0.35);
+    }
+
+    #about, #faq, #catalog, #cart, #admin-panel {
+      background: var(--surface);
+      border-radius: 24px;
+      margin: 0 5% 4rem;
+      padding: 5rem 4rem;
+      box-shadow: var(--shadow);
+    }
+
+    #about p {
+      max-width: 900px;
+      margin: 1.5rem auto;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    #faq table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+    }
+
+    #faq th, #faq td {
+      padding: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    #faq th { font-weight: 600; color: var(--accent); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2.2rem;
+      margin-top: 3.5rem;
+    }
+
+    .product-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+    }
+
+    .product-img { width:100%; height:320px; object-fit:cover; background:#111; }
+
+    .product-info { padding:1.6rem; }
+
+    .product-info h3 { font-size:1.35rem; margin-bottom:0.6rem; }
+
+    .price { font-size:1.4rem; font-weight:700; color:var(--accent); margin:0.8rem 0; }
+
+    .add-to-cart {
+      width:100%; padding:0.9rem;
+      background: rgba(212,163,115,0.15);
+      border: 1px solid var(--accent-dark);
+      color: var(--accent);
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all 0.4s;
+    }
+
+    .add-to-cart:hover {
+      background:var(--accent);
+      color:#000;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(212,163,115,0.25);
+    }
+
+    .cart-item {
+      display:flex; align-items:center; gap:1.5rem;
+      padding:1.2rem 0; border-bottom:1px solid var(--border);
+    }
+
+    .cart-item img { width:90px; height:90px; object-fit:cover; border-radius:12px; }
+
+    .cart-total { font-size:1.6rem; text-align:right; margin:2rem 0; }
+
+    #admin-form { max-width: 600px; margin: 0 auto 4rem; }
+
+    .form-group { margin-bottom: 1.4rem; }
+
+    input, button[type="submit"] {
+      width: 100%; padding: 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: white; font-size: 1rem;
+    }
+
+    button[type="submit"] {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+
+    .admin-products { margin-top: 3rem; }
+
+    .admin-product {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-actions button {
+      background: rgba(212,163,115,0.15);
+      border: 1px solid var(--accent-dark);
+      color: var(--accent);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      margin-left: 0.8rem;
+      cursor: pointer;
+    }
+
+    .admin-actions button:hover { background: var(--accent); color: #000; }
+
+    .modal {
+      position:fixed; inset:0;
+      background:rgba(0,0,0,0.75);
+      display:none; align-items:center; justify-content:center;
+      z-index:2000; backdrop-filter:blur(8px);
+    }
+
+    .modal-content {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:2.5rem;
+      width:90%; max-width:480px;
+      box-shadow:var(--shadow);
+    }
+
+    .modal h2 { margin-bottom:1.8rem; text-align:center; }
+
+    .close-btn { float:right; font-size:1.8rem; cursor:pointer; color:var(--text-muted); }
+
+    footer {
+      text-align:center; padding:4rem 0 2rem;
+      color:var(--text-muted);
+      border-top:1px solid var(--border);
+      margin-top:6rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { gap: 1.5rem; font-size: 0.95rem; }
+      section { padding: 4rem 5%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">Caffè Nero</div>
+    <div class="nav-links">
+      <a href="#catalog" class="active">Каталог</a>
+      <a href="#cart">Корзина (<span id="cart-count">0</span>)</a>
+      <button id="admin-btn" style="display:none;" onclick="showAdminPanel()">Админ-панель</button>
+      <span id="auth-block"></span>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>Specialty Coffee<br>& Gear</h1>
+    <p>Отборные зёрна • Профессиональное оборудование • Честный вкус</p>
+    <button class="cta-btn" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Смотреть каталог</button>
+  </section>
+
+  <section id="about">
+    <h2 style="text-align:center; font-size:3.2rem; margin-bottom:1rem;">Что такое specialty coffee?</h2>
+    <p>Specialty coffee — это кофе высшего качества, оценённый по шкале SCA от 80 баллов и выше из 100. Термин появился в 1974 году и означает кофе с индивидуальных ферм с максимальным контролем качества.</p>
+    <p>В отличие от массового кофе, specialty почти всегда 100% арабика, лёгкая обжарка, яркие фруктовые, цветочные или ягодные ноты. Оценка проводится через cupping — профессиональную дегустацию Q-грейдерами.</p>
+    <p>Мы ценим прозрачность цепочки поставок, устойчивые практики и прямое сотрудничество с фермерами.</p>
+  </section>
+
+  <section id="faq">
+    <h2 style="text-align:center; font-size:3rem;">Часто задаваемые вопросы</h2>
+    <table>
+      <tr><th>Вопрос</th><th>Ответ</th></tr>
+      <tr><td>Чем specialty отличается от обычного кофе?</td><td>Оценка 80+ по SCA, уникальные вкусы, лёгкая обжарка, арабика без дефектов.</td></tr>
+      <tr><td>Какой gear лучше для дома?</td><td>Новичкам — AeroPress Go. Профи — V60 + Comandante C40.</td></tr>
+      <tr><td>Почему цены выше?</td><td>Тщательный отбор, прямые поставки, качество от фермы до чашки.</td></tr>
+      <tr><td>Как хранить зёрна?</td><td>В герметичной таре, в прохладе и темноте. Молоть непосредственно перед завариванием.</td></tr>
+    </table>
+  </section>
+
+  <section id="catalog">
+    <h2 style="text-align:center; font-size:3.2rem; margin-bottom:1rem;">Каталог товаров</h2>
+    <div class="products-grid" id="products-grid"></div>
+  </section>
+
+  <section id="cart">
+    <h2 style="text-align:center; font-size:3rem;">Корзина</h2>
+    <div id="cart-items"></div>
+    <div class="cart-total">Итого: <span id="cart-total">0 ₽</span></div>
+    <button class="cta-btn" style="display:block; margin:2rem auto; font-size:1.2rem;" onclick="alert('Заказ оформлен (демо)')">Оформить заказ</button>
+  </section>
+
+  <section id="admin-panel" style="display:none;">
+    <h2 style="text-align:center; font-size:3rem; margin-bottom:2rem;">Админ-панель</h2>
+    
+    <div id="admin-form">
+      <h3>Добавить товар</h3>
+      <form id="addProductForm">
+        <div class="form-group"><input type="text" id="newName" placeholder="Название" required></div>
+        <div class="form-group"><input type="number" id="newPrice" placeholder="Цена (₽)" required min="1"></div>
+        <div class="form-group"><input type="url" id="newImg" placeholder="URL фото[](https://...)" required></div>
+        <button type="submit">Добавить</button>
+      </form>
+    </div>
+
+    <div class="admin-products" id="admin-products-list"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 Caffè Nero — Specialty Coffee Experience</p>
+</footer>
+
+<!-- Модальные окна -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('loginModal')">×</span>
+    <h2>Вход</h2>
+    <form id="loginForm">
+      <div class="form-group"><input type="email" id="loginEmail" placeholder="Email" required></div>
+      <div class="form-group"><input type="password" id="loginPass" placeholder="Пароль" required></div>
+      <button type="submit" class="cta-btn" style="width:100%; margin-top:1rem;">Войти</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="registerModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal('registerModal')">×</span>
+    <h2>Регистрация</h2>
+    <form id="registerForm">
+      <div class="form-group"><input type="text" id="regName" placeholder="Имя" required></div>
+      <div class="form-group"><input type="email" id="regEmail" placeholder="Email" required></div>
+      <div class="form-group"><input type="password" id="regPass" placeholder="Пароль" required></div>
+      <button type="submit" class="cta-btn" style="width:100%; margin-top:1rem;">Зарегистрироваться</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const defaultProducts = [
+  { id:1, name:"Эфиопия Йиргачеф G1", price:1650, img:"https://cdn.shopify.com/s/files/1/0620/0452/7347/files/Ethiopia-cherry.jpg?v=1715910890" },
+  { id:2, name:"Колумбия Supremo", price:1420, img:"https://rhoadsroast-coffees.com/cdn/shop/products/5-lbs-colombian-medellin-supremo-mediumdark-fresh-roast-100percent-arabica-coffee-beans-rhoadsroast-coffees-and-importers-1_1500x.progressive.jpg?v=1657585568" },
+  { id:3, name:"V60 Dripper (керамика)", price:3490, img:"https://m.media-amazon.com/images/I/71EJLxe9iWL._AC_UF894,1000_QL80_.jpg" },
+  { id:4, name:"Кофемолка Comandante C40", price:17800, img:"https://eatsleepwild.com/wp-content/uploads/2025/01/comandante-c40-review-1.jpg" },
+  { id:5, name:"Бразилия Сантос", price:1280, img:"https://i0.wp.com/www.coffeeandtea.com/wp-content/uploads/2016/02/brazil_4.png?fit=778%2C518&ssl=1" },
+  { id:6, name:"AeroPress Go", price:4590, img:"https://www.willoughbyscoffee.com/mm5/graphics/00000001/1/AeroPress-G0-2025_2_960x672.jpg" },
+];
+
+const db = localforage.createInstance({ name: "caffeNeroDB" });
+
+let currentUser = null;
+let cart = [];
+let products = [];
+
+// ──────────────────────────────────────────────
+// Автоматическая регистрация админа при первом запуске
+// ──────────────────────────────────────────────
+async function ensureAdminExists() {
+  const adminEmail = "admin@local";
+  if (!(await db.getItem(`user_${adminEmail}`))) {
+    const fakeHash = btoa("admin" + "salt123");
+    await db.setItem(`user_${adminEmail}`, {
+      name: "Администратор",
+      email: adminEmail,
+      passHash: fakeHash
+    });
+  }
+}
+
+// ──────────────────────────────────────────────
+// Загрузка продуктов
+// ──────────────────────────────────────────────
+async function loadProducts() {
+  products = await db.getItem('products') || [];
+  if (products.length === 0) {
+    products = defaultProducts;
+    await db.setItem('products', products);
+  }
+  renderProducts();
+  if (currentUser?.email === 'admin@local') renderAdminProducts();
+}
+
+async function saveProducts() {
+  await db.setItem('products', products);
+}
+
+// ──────────────────────────────────────────────
+// Рендер товаров на главной
+// ──────────────────────────────────────────────
+function renderProducts() {
+  const grid = document.getElementById("products-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  products.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}" class="product-img">
+      <div class="product-info">
+        <h3>${p.name}</h3>
+        <div class="price">${p.price} ₽</div>
+        <button class="add-to-cart" onclick="addToCart(${p.id})">В корзину</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ──────────────────────────────────────────────
+// Админ-панель рендер
+// ──────────────────────────────────────────────
+function renderAdminProducts() {
+  const list = document.getElementById('admin-products-list');
+  if (!list) return;
+  list.innerHTML = '<h3>Текущие товары</h3>';
+  products.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'admin-product';
+    div.innerHTML = `
+      <div>
+        <strong>${p.name}</strong> — ${p.price} ₽<br>
+        <small>${p.img.substring(0,60)}${p.img.length > 60 ? '...' : ''}</small>
+      </div>
+      <div class="admin-actions">
+        <button onclick="editPrice(${p.id})">Изменить цену</button>
+        <button onclick="deleteProduct(${p.id})">Удалить</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+window.editPrice = async (id) => {
+  const newPrice = prompt("Новая цена:", products.find(p => p.id === id)?.price);
+  if (!newPrice || isNaN(newPrice) || newPrice <= 0) return;
+  const prod = products.find(p => p.id === id);
+  if (prod) {
+    prod.price = Number(newPrice);
+    await saveProducts();
+    renderProducts();
+    renderAdminProducts();
+    updateCart();
+  }
+};
+
+window.deleteProduct = async (id) => {
+  if (!confirm("Удалить товар навсегда?")) return;
+  products = products.filter(p => p.id !== id);
+  await saveProducts();
+  renderProducts();
+  renderAdminProducts();
+  updateCart();
+};
+
+document.getElementById('addProductForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name  = document.getElementById('newName').value.trim();
+  const price = Number(document.getElementById('newPrice').value);
+  const img   = document.getElementById('newImg').value.trim();
+
+  if (!name || !price || !img) return alert("Заполните все поля");
+
+  const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+  products.push({ id: newId, name, price, img });
+  await saveProducts();
+  renderProducts();
+  renderAdminProducts();
+  e.target.reset();
+  alert("Товар добавлен!");
+});
+
+function showAdminPanel() {
+  document.getElementById('admin-panel').style.display = 'block';
+  document.getElementById('admin-panel').scrollIntoView({behavior:'smooth'});
+}
+
+// ──────────────────────────────────────────────
+// Корзина
+// ──────────────────────────────────────────────
+async function updateCart() {
+  if (!currentUser) {
+    cart = [];
+  } else {
+    cart = (await db.getItem(`cart_${currentUser.email}`)) || [];
+  }
+
+  const container = document.getElementById("cart-items");
+  container.innerHTML = "";
+
+  cart.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <div style="flex:1">
+        <h4>${item.name}</h4>
+        <p>${item.price} ₽ × ${item.quantity}</p>
+      </div>
+      <div style="font-weight:700; color:var(--accent);">
+        ${(item.price * item.quantity)} ₽
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  document.getElementById("cart-total").textContent = total.toLocaleString() + " ₽";
+  document.getElementById("cart-count").textContent = cart.reduce((s,i)=>s+i.quantity,0);
+}
+
+async function addToCart(id) {
+  if (!currentUser) {
+    alert("Войдите или зарегистрируйтесь");
+    openModal('loginModal');
+    return;
+  }
+
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+
+  const already = cart.find(item => item.id === id);
+  if (already) {
+    already.quantity++;
+  } else {
+    cart.push({...product, quantity: 1});
+  }
+
+  await db.setItem(`cart_${currentUser.email}`, cart);
+  updateCart();
+}
+
+// ──────────────────────────────────────────────
+// Авторизация
+// ──────────────────────────────────────────────
+document.getElementById("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name  = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const pass  = document.getElementById("regPass").value;
+
+  if (await db.getItem(`user_${email}`)) {
+    alert("Email уже зарегистрирован");
+    return;
+  }
+
+  const fakeHash = btoa(pass + "salt123");
+  await db.setItem(`user_${email}`, { name, email, passHash: fakeHash });
+  alert("Регистрация успешна! Войдите.");
+  closeModal('registerModal');
+  openModal('loginModal');
+});
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const pass  = document.getElementById("loginPass").value;
+
+  const user = await db.getItem(`user_${email}`);
+  if (!user) return alert("Пользователь не найден");
+
+  if (btoa(pass + "salt123") !== user.passHash) return alert("Неверный пароль");
+
+  currentUser = { name: user.name, email: user.email };
+  renderAuthBlock();
+  updateCart();
+  closeModal('loginModal');
+  alert(`Добро пожаловать, ${user.name}!`);
+
+  // показываем админ-кнопку только для admin@local
+  document.getElementById('admin-btn').style.display = (email === 'admin@local') ? 'inline-block' : 'none';
+});
+
+function logout() {
+  currentUser = null;
+  renderAuthBlock();
+  updateCart();
+  document.getElementById('admin-btn').style.display = 'none';
+  document.getElementById('admin-panel').style.display = 'none';
+  alert("Вы вышли");
+}
+
+function renderAuthBlock() {
+  const block = document.getElementById("auth-block");
+  if (currentUser) {
+    block.innerHTML = `
+      <span class="auth-info">Привет, ${currentUser.name}!</span>
+      <button onclick="logout()">Выйти</button>
+    `;
+  } else {
+    block.innerHTML = `
+      <button onclick="openModal('loginModal')">Вход</button>
+      <button onclick="openModal('registerModal')">Регистрация</button>
+    `;
+  }
+}
+
+// ──────────────────────────────────────────────
+// Модалки
+// ──────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).style.display = "flex"; }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+window.onclick = e => {
+  if (e.target.classList.contains('modal')) closeModal(e.target.id);
+};
+
+// ──────────────────────────────────────────────
+// Инициализация
+// ──────────────────────────────────────────────
+async function init() {
+  await ensureAdminExists();   // создаём админа автоматически
+  await loadProducts();
+  renderAuthBlock();
+  updateCart();
+}
+
+init();
+</script>
+</body>
+</html>
